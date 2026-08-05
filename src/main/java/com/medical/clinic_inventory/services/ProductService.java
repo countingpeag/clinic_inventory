@@ -1,0 +1,86 @@
+package com.medical.clinic_inventory.services;
+
+import com.medical.clinic_inventory.models.Product;
+import com.medical.clinic_inventory.repositories.ProductRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ProductService {
+
+    private final ProductRepository productRepository;
+
+    @Autowired
+    public ProductService(ProductRepository productRepository){
+        this.productRepository = productRepository;
+    }
+
+    @Cacheable(value = "products")
+    public List<Product> getProductsInventory(){
+        List<Product> productList = productRepository.findAll();
+
+        if(!productList.isEmpty()){
+            return productList;
+        }
+        else {
+            throw new RuntimeException("No product inventory.");
+        }
+    }
+
+    @Cacheable(value = "products")
+    public Product getProductInventoryByName(String productName) {
+        Optional<Product> product = productRepository.findByName(productName);
+
+        return product.orElseThrow(() -> new RuntimeException("No product found. Product Name: "+productName));
+    }
+
+    @Cacheable(value = "products")
+    public Product getProductInventory(Product product){
+        Optional<Product> currentProduct = productRepository.findById(product.getId());
+
+        return currentProduct.orElseThrow(() -> new RuntimeException("No product found. Product Name: "+product));
+    }
+
+    public Product getProductInventoryById(int productId){
+        return null;
+    }
+
+    @CacheEvict(value = "products")
+    public void deleteProductFromInventory(Product product){
+        Product currentProduct = getProductInventory(product);
+
+        if(currentProduct!=null) {
+            productRepository.delete(product);
+        }
+        else
+        {
+            throw new RuntimeException("Deletion was not completed. Product: "+product);
+        }
+    }
+
+    @CachePut(value = "products")
+    public Product updateProductInventory(Product product){
+        Product currentProduct = getProductInventory(product);
+
+        currentProduct.setName(product.getName());
+        currentProduct.setDescription(product.getDescription());
+        currentProduct.setQuantity(product.getQuantity());
+
+        return productRepository.save(currentProduct);
+    }
+
+    public List<Product> updateProductsInventory(List<Product> products){
+        return null;
+    }
+
+    @Scheduled(fixedRate = 30000)
+    @CacheEvict(value = "products", allEntries = true)
+    private void cleanProductsCacheMemory(){}
+}

@@ -1,0 +1,42 @@
+package com.medical.clinic_inventory.controllers;
+
+import com.medical.clinic_inventory.models.Product;
+import com.medical.clinic_inventory.services.ProductService;
+import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
+
+import java.net.http.HttpResponse;
+import java.util.List;
+
+@RestController
+@RequestMapping("/products")
+public class ProductController {
+
+    private final ProductService productService;
+
+    public ProductController(ProductService productService){
+        this.productService = productService;
+    }
+
+    @GetMapping("/inventory")
+    public Mono<Product> getProductInventory(@RequestParam("product") Product product){
+        Product productInventory = productService.getProductInventory(product);
+        return Mono.just(productInventory);
+    }
+
+    @GetMapping("/inventory/all")
+    public Mono<List<Product>> getProductsInventory(){
+        List<Product> productsInventory = productService.getProductsInventory();
+        return Mono.just(productsInventory);
+    }
+
+    @DeleteMapping("/inventory")
+    public Mono<HttpResponse> deleteProductsInventory(@RequestParam("product") Product product){
+        return null;
+    }
+
+    @PutMapping("/inventory")
+    public Mono<Product> updateProductInventory(@RequestParam("product") Product product){
+        return null;
+    }
+}
