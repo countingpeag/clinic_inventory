@@ -52,6 +52,12 @@ public class ProductService {
         return null;
     }
 
+    @Cacheable(value = "products")
+    public Product insertNewProductIntoInventory(Product product){
+        Product newProduct = productRepository.save(product);
+        return newProduct;
+    }
+
     @CacheEvict(value = "products")
     public void deleteProductFromInventory(Product product){
         Product currentProduct = getProductInventory(product);
@@ -82,5 +88,5 @@ public class ProductService {
 
     @Scheduled(fixedRate = 30000)
     @CacheEvict(value = "products", allEntries = true)
-    private void cleanProductsCacheMemory(){}
+    protected void cleanProductsCacheMemory(){}
 }

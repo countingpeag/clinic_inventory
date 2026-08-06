@@ -30,13 +30,19 @@ public class ProductController {
         return Mono.just(productsInventory);
     }
 
+    @PostMapping("/inventory")
+    public Mono<Product> addProductIntoInventory(@RequestBody Product product){
+        Product newPorduct = productService.insertNewProductIntoInventory(product);
+        return Mono.just(newPorduct);
+    }
+
     @DeleteMapping("/inventory")
-    public Mono<HttpResponse> deleteProductsInventory(@RequestParam("product") Product product){
+    public Mono<HttpResponse> deleteProductsInventory(@RequestBody Product product){
         return null;
     }
 
     @PutMapping("/inventory")
-    public Mono<Product> updateProductInventory(@RequestParam("product") Product product){
+    public Mono<Product> updateProductInventory(@RequestBody Product product){
         return null;
     }
 }
