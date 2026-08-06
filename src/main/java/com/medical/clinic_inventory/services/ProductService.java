@@ -1,5 +1,6 @@
 package com.medical.clinic_inventory.services;
 
+import com.medical.clinic_inventory.CustomExceptions.ProductNotFoundException;
 import com.medical.clinic_inventory.models.Product;
 import com.medical.clinic_inventory.repositories.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +31,7 @@ public class ProductService {
             return productList;
         }
         else {
-            throw new RuntimeException("No product inventory.");
+            throw new ProductNotFoundException("No product inventory.");
         }
     }
 
