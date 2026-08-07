@@ -3,6 +3,8 @@ package com.medical.clinic_inventory.services;
 import com.medical.clinic_inventory.CustomExceptions.ProductNotFoundException;
 import com.medical.clinic_inventory.models.Product;
 import com.medical.clinic_inventory.repositories.ProductRepository;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
@@ -17,6 +19,7 @@ import java.util.Optional;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private static final Logger LOGGER = LogManager.getLogger(ProductService.class);
 
     @Autowired
     public ProductService(ProductRepository productRepository){

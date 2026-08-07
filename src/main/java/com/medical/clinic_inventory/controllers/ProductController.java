@@ -2,6 +2,8 @@ package com.medical.clinic_inventory.controllers;
 
 import com.medical.clinic_inventory.models.Product;
 import com.medical.clinic_inventory.services.ProductService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
@@ -13,6 +15,7 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private static final Logger LOGGER = LogManager.getLogger(ProductController.class);
 
     public ProductController(ProductService productService){
         this.productService = productService;
@@ -26,12 +29,14 @@ public class ProductController {
 
     @GetMapping("/inventory/all")
     public Mono<List<Product>> getProductsInventory(){
+        LOGGER.info("A request was received to get all product inventory.");
         List<Product> productsInventory = productService.getProductsInventory();
         return Mono.just(productsInventory);
     }
 
     @PostMapping("/inventory")
     public Mono<Product> addProductIntoInventory(@RequestBody Product product){
+        LOGGER.info("A request was received to add product: {}", product);
         Product newPorduct = productService.insertNewProductIntoInventory(product);
         return Mono.just(newPorduct);
     }
