@@ -28,6 +28,19 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorDetails, HttpStatus.NOT_FOUND);
     }
 
+    @ExceptionHandler(ProductFoundException.class)
+    public ResponseEntity<ErrorDetails> handleProductFound(ProductFoundException productFoundException, WebRequest request){
+        ErrorDetails errorDetails = new ErrorDetails(
+                LocalDateTime.now(),
+                productFoundException.getMessage(),
+                request.getDescription(false)
+        );
+
+        LOGGER.info("Exception thrown: "+errorDetails);
+
+        return new ResponseEntity<>(errorDetails, HttpStatus.NOT_FOUND);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorDetails> handleGenericException(Exception exception, WebRequest request){
         ErrorDetails errorDetails = new ErrorDetails(

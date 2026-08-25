@@ -1,5 +1,6 @@
 package com.medical.clinic_inventory.services;
 
+import com.medical.clinic_inventory.CustomExceptions.ProductFoundException;
 import com.medical.clinic_inventory.CustomExceptions.ProductNotFoundException;
 import com.medical.clinic_inventory.models.Product;
 import com.medical.clinic_inventory.repositories.ProductRepository;
@@ -58,16 +59,23 @@ public class ProductService {
 
     @Cacheable(value = "products")
     public Product insertNewProductIntoInventory(Product product){
-        Product newProduct = productRepository.save(product);
-        return newProduct;
+        LOGGER.info("Inserting product...");
+        Optional<Product> currentProduct = productRepository.findByName(product.getName());
+
+        if(currentProduct.isPresent()){
+            throw new ProductFoundException("Product already exist in the inventory.");
+        }
+        else
+            return productRepository.save(product);
     }
 
     @CacheEvict(value = "products")
-    public void deleteProductFromInventory(Product product){
+    public Product deleteProductFromInventory(Product product){
         Product currentProduct = getProductInventory(product);
 
         if(currentProduct!=null) {
             productRepository.delete(product);
+            return currentProduct;
         }
         else
         {

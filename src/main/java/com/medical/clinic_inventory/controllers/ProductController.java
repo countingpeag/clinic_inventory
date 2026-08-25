@@ -42,8 +42,10 @@ public class ProductController {
     }
 
     @DeleteMapping("/inventory")
-    public Mono<HttpResponse> deleteProductsInventory(@RequestBody Product product){
-        return null;
+    public Mono<Product> deleteProductsInventory(@RequestBody Product product){
+        LOGGER.info("A request was received to delete product: {}", product);
+        Product productDeleted = productService.deleteProductFromInventory(product);
+        return Mono.just(productDeleted);
     }
 
     @PutMapping("/inventory")
