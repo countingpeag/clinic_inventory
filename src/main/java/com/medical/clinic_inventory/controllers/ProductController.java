@@ -50,6 +50,7 @@ public class ProductController {
 
     @PutMapping("/inventory")
     public Mono<Product> updateProductInventory(@RequestBody Product product){
-        return null;
+        Product productUpdated = productService.updateProductInventory(product);
+        return Mono.just(productUpdated);
     }
 }

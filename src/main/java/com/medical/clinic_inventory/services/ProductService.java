@@ -29,6 +29,7 @@ public class ProductService {
 
     @Cacheable(value = "products")
     public List<Product> getProductsInventory(){
+        LOGGER.info("Retrieving product...");
         List<Product> productList = productRepository.findAll();
 
         if(!productList.isEmpty()){
@@ -41,6 +42,7 @@ public class ProductService {
 
     @Cacheable(value = "products")
     public Product getProductInventoryByName(String productName) {
+        LOGGER.info("Retrieving product...");
         Optional<Product> product = productRepository.findByName(productName);
 
         return product.orElseThrow(() -> new RuntimeException("No product found. Product Name: "+productName));
@@ -48,6 +50,7 @@ public class ProductService {
 
     @Cacheable(value = "products")
     public Product getProductInventory(Product product){
+        LOGGER.info("Retrieving product...");
         Optional<Product> currentProduct = productRepository.findById(product.getId());
 
         return currentProduct.orElseThrow(() -> new RuntimeException("No product found. Product Name: "+product));
@@ -71,6 +74,7 @@ public class ProductService {
 
     @CacheEvict(value = "products")
     public Product deleteProductFromInventory(Product product){
+        LOGGER.info("Deleting product...");
         Product currentProduct = getProductInventory(product);
 
         if(currentProduct!=null) {
@@ -85,10 +89,14 @@ public class ProductService {
 
     @CachePut(value = "products")
     public Product updateProductInventory(Product product){
-        Product currentProduct = getProductInventory(product);
+        LOGGER.info("Updating product...");
+        Product currentProduct = getProductInventoryByName(product.getName());
 
-        currentProduct.setName(product.getName());
-        currentProduct.setDescription(product.getDescription());
+        if(product.getName()!=null && !product.getName().isEmpty())
+            currentProduct.setName(product.getName());
+        if(product.getDescription()!=null && !product.getDescription().isEmpty())
+            currentProduct.setDescription(product.getDescription());
+
         currentProduct.setQuantity(product.getQuantity());
 
         return productRepository.save(currentProduct);
